@@ -7,6 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Insert title here</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 
@@ -268,6 +269,74 @@
 	    outline: none;
 	    box-shadow: none;
 	}
+	@media (max-width: 768px){
+  .innerOuter{
+    max-width: 100%;
+    margin: 16px 12px;
+    padding: 20px 16px;
+    border-radius: 16px;
+    box-sizing: border-box;
+  }
+
+  .id-wrapper,
+  .input-row{
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .custom-btn,
+  .btn-spacer{
+    width: 100% !important;
+    height: 44px;
+  }
+
+  .email-wrapper{
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  #domainSelector{
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .genre-grid{
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .gender-wrapper{
+    gap: 10px;
+  }
+
+  .btns{
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btns .custom-btn{
+    width: 100% !important;
+    height: 44px;
+  }
+
+  #titleImgArea{
+    width: 120px;
+    height: 120px;
+  }
+
+  .form-control{
+    height: 46px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 390px){
+  .genre-grid{
+    grid-template-columns: 1fr;
+  }
+}
 	
 </style>
    

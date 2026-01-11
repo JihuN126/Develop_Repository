@@ -798,7 +798,6 @@
                         <button id="btnDislike" type="button">👎 싫어요(3)</button>
                         <button id="btnWriteReview" type="button">✍️ 감상문 쓰기</button>
 
-  
                         <div class="rating-mini-wrap" id="ratingWrap">
                             <div class="rating-stars" id="ratingStars">
                                 <span class="rating-star" data-score="1">★</span>
@@ -996,37 +995,34 @@
     function loadComments(movieId){
         if(!movieId) return;
 
+        // 서버의 오타에 맞춰 movidId로 요청을 보냅니다.
         fetch(COMMENT_LIST_URL + "?movidId=" + encodeURIComponent(movieId))
           .then(resp => resp.json())
           .then(list => {
               list = Array.isArray(list) ? list : [];
-
               document.getElementById("commentCount").innerText = list.length + "개";
 
               var html = "";
               for(var i=0; i<list.length; i++){
                   var c = list[i];
-
                   var commentId = c.commentId || c.id || "";
                   var userId = c.userId ? c.userId : "익명";
                   var content = c.content ? c.content : "";
-                  var dateStr = c.createDate ? String(c.createDate).substring(0,10) : "";
+                  
+                  var dateStr = "-";
+                  if(c.createDate) {
+                      dateStr = String(c.createDate).substring(0, 10);
+                  }
 
                   var canDelete = (LOGIN_USER_ID && String(LOGIN_USER_ID) === String(userId));
-
-                  var deleteBtnHtml = "";
-                  if(canDelete){
-                      deleteBtnHtml =
-                          "<button type='button' class='btnCommentDelete' data-comment-id='" + escapeHtml(commentId) + "'>"
-                        + "  🗑️ 삭제하기"
-                        + "</button>";
-                  }
+                  var deleteBtnHtml = canDelete ? 
+                      "<button type='button' class='btnCommentDelete' data-comment-id='" + escapeHtml(commentId) + "'>🗑️ 삭제</button>" : "";
 
                   html += ""
                     + "<div class='review-item'>"
                     + "  <div class='review-top'>"
                     + "    <b>[" + escapeHtml(userId) + "]</b>"
-                    + "    <span>" + escapeHtml(dateStr) + "</span>"
+                    + "    <span>" + escapeHtml(dateStr) + "</span>" 
                     + "  </div>"
                     + "  <div class='review-content'>" + escapeHtml(content) + "</div>"
                     + "  <div class='review-actions'>"
@@ -1037,7 +1033,7 @@
               }
 
               if(list.length === 0){
-                  html = "<div style='color:#333; font-weight:800; font-size:13px;'>아직 리뷰가 없습니다</div>";
+                  html = "<div style='padding:20px; color:#666; font-weight:800; text-align:center;'>아직 리뷰가 없습니다</div>";
               }
 
               document.getElementById("commentList").innerHTML = html;
@@ -1045,8 +1041,7 @@
           })
           .catch(err => {
               console.error(err);
-              document.getElementById("commentList").innerHTML =
-                "<div style='color:red; font-weight:900;'>리뷰 불러오기 실패</div>";
+              document.getElementById("commentList").innerHTML = "<div style='color:red; padding:20px;'>리뷰 불러오기 실패</div>";
           });
     }
 

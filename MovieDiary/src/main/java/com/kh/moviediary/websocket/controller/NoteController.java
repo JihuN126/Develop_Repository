@@ -42,7 +42,11 @@ public class NoteController {
 	    
 	    String validTarget = (String)session.getAttribute("validNoteTarget");
 	    
-	    if(targetId == null || !targetId.equals(validTarget)) {
+//	    String validReceiver = (String)session.getAttribute("validReceiver");
+	   System.out.println(targetId == null);
+	   System.out.println(!targetId.equals(validTarget));
+	    
+	    if(targetId == null || targetId.equals(validTarget)) {
 	    	session.setAttribute("alertMsg", "잘못된 접근입니다. 정상적인 경로를 이용해주세요.");
 	        
 	        String referer = request.getHeader("Referer");

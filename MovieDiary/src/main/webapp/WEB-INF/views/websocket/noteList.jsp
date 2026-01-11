@@ -5,6 +5,9 @@
 <head>
 <meta charset="UTF-8">
 <title>나의 쪽지함</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
@@ -24,8 +27,63 @@
     .note-content { max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
     .note-content:hover { text-decoration: underline; color: #000; }
     .empty-msg { text-align: center; padding: 50px 0; color: #adb5bd; }
+
+    /* ✅ 모바일 대응 추가 */
+    html, body{
+        max-width: 100%;
+        overflow-x: hidden;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    @media (max-width: 768px){
+        body{ padding: 16px 0; }
+
+        .list-container{
+            max-width: 100%;
+            width: calc(100% - 24px);
+            padding: 18px 14px;
+            border-radius: 16px;
+        }
+
+        .list-header h3{
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .nav-link{
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        /* ✅ 표 가로 스크롤 안전장치 */
+        .table{
+            min-width: 640px;
+        }
+
+        /* ✅ 긴 내용/닉네임 깨짐 방지 */
+        .user-id{
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 140px;
+            display: inline-block;
+            vertical-align: bottom;
+        }
+
+        .note-content{
+            max-width: 260px;
+        }
+
+        /* ✅ 페이지네이션 줄바꿈 */
+        .pagination{
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+    }
 </style>
 </head>
+
 <body>
 
 <jsp:include page="/WEB-INF/views/common/header.jsp" />

@@ -5,6 +5,9 @@
 <head>
 <meta charset="UTF-8">
 <title>쪽지 상세보기</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -40,29 +43,83 @@
     .btn-list { background-color: #fff; border: 1px solid #ddd; color: #666; }
     .btn-list:hover { background-color: #f8f9fa; color: #333; }
 
-.btn-delete-small { 
-    background-color: #fff; 
-    color: #ff4d4f; 
-    border: 1px solid #ff4d4f; 
-    padding: 4px 10px; 
-    border-radius: 8px; 
-    font-size: 13px; 
-    font-weight: 500; 
-    transition: all 0.2s;
-}
+    .btn-delete-small { 
+        background-color: #fff; 
+        color: #ff4d4f; 
+        border: 1px solid #ff4d4f; 
+        padding: 4px 10px; 
+        border-radius: 8px; 
+        font-size: 13px; 
+        font-weight: 500; 
+        transition: all 0.2s;
+    }
 
-.btn-delete-small:hover { 
-    background-color: #ff4d4f; 
-    color: #fff; 
-    text-decoration: none;
-}
+    .btn-delete-small:hover { 
+        background-color: #ff4d4f; 
+        color: #fff; 
+        text-decoration: none;
+    }
 
-.btn-delete-small i { margin-right: 3px; }
+    .btn-delete-small i { margin-right: 3px; }
 
+    /* ✅ 모바일 대응 추가 */
+    html, body{
+        max-width: 100%;
+        overflow-x: hidden;
+        -webkit-text-size-adjust: 100%;
+    }
 
+    @media (max-width: 768px){
+        body{ padding: 16px 0; }
+        .detail-container{
+            max-width: 100%;
+            width: calc(100% - 24px);
+            padding: 18px 14px;
+            border-radius: 16px;
+        }
+        .detail-title{
+            font-size: 18px;
+            margin: 0;
+        }
+        .detail-header{
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .info-row{
+            gap: 10px;
+        }
+        .info-label{
+            width: 78px;
+            font-size: 12px;
+            flex: 0 0 auto;
+        }
+        .info-value{
+            font-size: 13px;
+            word-break: break-word;
+        }
+        .content-box{
+            min-height: 200px;
+            padding: 14px;
+            font-size: 14px;
+            border-radius: 14px;
+        }
+        .btn-area{
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-custom{
+            width: 100%;
+            max-width: 320px;
+            padding: 11px 14px;
+        }
+    }
 
+    @media (max-width: 360px){
+        .info-label{ width: 70px; }
+    }
 </style>
 </head>
+
 <body>
 
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
