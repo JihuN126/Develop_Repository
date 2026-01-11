@@ -5,7 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import oracle.sql.DATE;
+import java.sql.Date;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -18,7 +18,7 @@ public class Movie {
     private String category;
     private String director;
     private String adult;
-    private DATE releaseDate;
+    private Date releaseDate; 
 
     // 저장용 문자열 날짜(yyyy-MM-dd)
     private String releaseDateStr;

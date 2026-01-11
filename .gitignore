@@ -15,3 +15,9 @@ target/
 
 # === Server ===
 Servers/
+
+# === Sensitive ===
+MovieDiary/pom.xml
+MovieDiary/src/main/webapp/WEB-INF/spring/root-context.xml
+*.war
+

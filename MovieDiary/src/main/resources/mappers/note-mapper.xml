@@ -15,13 +15,14 @@
     </resultMap>
 
     <insert id="insertNote">
-        INSERT INTO NOTE (NOTE_NO, SEND_ID, RECEIVE_ID, NCONTENT, STATUS)
+        INSERT INTO NOTE (NOTE_NO, SEND_ID, RECEIVE_ID, NCONTENT, STATUS, CREATE_DATE)
         VALUES (
-            SEQ_NNO.NEXTVAL,
+            NULL,
             (SELECT USER_ID FROM MEMBER WHERE NICKNAME = #{sendNickName}),
             (SELECT USER_ID FROM MEMBER WHERE NICKNAME = #{receiveNickName}),
             #{noteContent},
-            'Y'
+            'Y',
+            NOW()
         )
     </insert>
     
@@ -67,8 +68,7 @@
         FROM NOTE N
         JOIN MEMBER M ON (N.SEND_ID = M.USER_ID)
         WHERE M.NICKNAME = #{userId} AND N.STATUS = 'Y'
-    </select>   
-    
+    </select>    
     
      <select id="selectNoteDetail" resultMap="noteResultMap">
 	    SELECT 
@@ -103,6 +103,5 @@
 	    FROM MEMBER 
 	    WHERE NICKNAME = #{nickname}
 	</select>
-	
 
 </mapper>

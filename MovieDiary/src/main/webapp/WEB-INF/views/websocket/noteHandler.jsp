@@ -4,6 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <title>쪽지 보내기</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
@@ -27,8 +30,53 @@
     .btn-back { background-color: #fff; border: 1px solid #ddd; color: #666; }
     .btn-back:hover { background-color: #f8f9fa; color: #333; }
     .icon-box { width: 60px; height: 60px; background: #f1f3f5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 24px; }
+
+    /* ✅ 모바일 대응 추가 */
+    html, body{
+        max-width: 100%;
+        overflow-x: hidden;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    @media (max-width: 992px){
+        .note-card{
+            width: 92%;
+            min-width: 0;          /* ✅ min-width:800px 해제 */
+            height: auto;
+            min-height: 0;
+        }
+    }
+
+    @media (max-width: 768px){
+        body{
+            height: auto;          /* ✅ 100vh 고정 해제 */
+            padding: 16px 0;
+            align-items: flex-start;
+        }
+        .note-card{
+            width: calc(100% - 24px);
+            padding: 18px 14px;
+            border-radius: 16px;
+        }
+        .note-header h2{
+            font-size: 18px;
+        }
+        textarea.form-control{
+            height: 220px;
+        }
+        .btn-area{
+            flex-direction: column;
+            gap: 10px;
+        }
+        .btn-custom{
+            max-width: none;
+            width: 100%;
+            height: 44px;
+        }
+    }
 </style>
 </head>
+
 <body>
     <div class="note-card">
         <div class="note-header">

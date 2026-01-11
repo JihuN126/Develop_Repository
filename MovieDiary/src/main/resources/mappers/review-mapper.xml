@@ -3,15 +3,15 @@
   PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
   
- <mapper namespace="reviewMapper">
+<mapper namespace="reviewMapper">
  
  <insert id="reviewInsert" parameterType="Review">
- 	INSERT INTO REVIEW (
+	INSERT INTO REVIEW (
         REVIEW_ID, CONTENT, CREATE_DATE,  VIEW_COUNT, LIKE_COUNT, MOVIE_ID,  USER_ID,  REVIEW_TITLE) 
     VALUES (
-        SEQ_RENO.NEXTVAL,
+        NULL,
         #{content},
-        SYSDATE,
+        NOW(),
         0,
         0,
         #{movieId},
@@ -20,155 +20,155 @@
  </insert>
  
  <update id="increaseCount">
- 	UPDATE REVIEW
- 	SET VIEW_COUNT=VIEW_COUNT+1
- 	WHERE REVIEW_ID=#{rno}
+	UPDATE REVIEW
+	SET VIEW_COUNT=VIEW_COUNT+1
+	WHERE REVIEW_ID=#{rno}
  </update>
  
  <select id="reviewDetail" resultType="Review">
- 	SELECT REVIEW_ID,
- 		   CONTENT,
- 		   R.CREATE_DATE,
- 		   VIEW_COUNT,
- 		   LIKE_COUNT,
- 		   (SELECT MOVIE_TITLE 
+	SELECT REVIEW_ID,
+		   CONTENT,
+		   R.CREATE_DATE,
+		   VIEW_COUNT,
+		   LIKE_COUNT,
+		   (SELECT MOVIE_TITLE 
             FROM MOVIE M 
             WHERE M.MOVIE_ID = R.MOVIE_ID) movieTitle
- 		   ,USER_ID
- 		   ,REVIEW_TITLE
- 		   ,R.UPDATE_DATE
- 		   ,NICKNAME
- 	FROM REVIEW R
- 	JOIN MEMBER M USING(USER_ID)
- 	WHERE REVIEW_ID=#{rno}
+		   ,USER_ID
+		   ,REVIEW_TITLE
+		   ,R.UPDATE_DATE
+		   ,NICKNAME
+	FROM REVIEW R
+	JOIN MEMBER M USING(USER_ID)
+	WHERE REVIEW_ID=#{rno}
  </select>
  
  <update id="reviewUpdate" parameterType="Review">
- 	UPDATE REVIEW
- 	SET CONTENT = #{content},
- 		REVIEW_TITLE = #{reviewTitle},
- 		UPDATE_DATE = SYSDATE
+	UPDATE REVIEW
+	SET CONTENT = #{content},
+		REVIEW_TITLE = #{reviewTitle},
+		UPDATE_DATE = NOW()
 	WHERE REVIEW_ID = #{reviewId}
  </update>
  
  <delete id="reviewDelete">
- 	DELETE FROM REVIEW
- 	WHERE REVIEW_ID = #{rno}
+	DELETE FROM REVIEW
+	WHERE REVIEW_ID = #{rno}
  </delete>
  
  <select id="listCount" resultType="_int">
- 	SELECT COUNT(*)
- 	FROM REVIEW
+	SELECT COUNT(*)
+	FROM REVIEW
  </select>
  
  <select id="reviewList" resultType="ReviewList">
- 	SELECT REVIEW_ID
- 		  ,MOVIE_ID
- 		  ,NICKNAME
- 		  ,VIEW_COUNT
- 		  ,LIKE_COUNT
- 		  ,R.CREATE_DATE
- 		  ,REVIEW_TITLE
- 	FROM REVIEW R
- 	JOIN MEMBER M USING(USER_ID)
- 	<choose>
- 		<when test="sort == 'date'">
- 			ORDER BY R.CREATE_DATE DESC
- 		</when>
- 		<when test="sort == 'count'">
- 			ORDER BY VIEW_COUNT DESC
- 		</when>
- 		<otherwise>
- 			ORDER BY LIKE_COUNT DESC
- 		</otherwise>
- 	</choose>
+	SELECT REVIEW_ID
+		  ,MOVIE_ID
+		  ,NICKNAME
+		  ,VIEW_COUNT
+		  ,LIKE_COUNT
+		  ,R.CREATE_DATE
+		  ,REVIEW_TITLE
+	FROM REVIEW R
+	JOIN MEMBER M USING(USER_ID)
+	<choose>
+		<when test="sort == 'date'">
+			ORDER BY R.CREATE_DATE DESC
+		</when>
+		<when test="sort == 'count'">
+			ORDER BY VIEW_COUNT DESC
+		</when>
+		<otherwise>
+			ORDER BY LIKE_COUNT DESC
+		</otherwise>
+	</choose>
  </select>
  
  <select id="reviewLike" parameterType="Reviewlike" resultType="string">
- 	SELECT LIKE_YN
+	SELECT LIKE_YN
     FROM REVIEW_LIKE
     WHERE REVIEW_ID = #{reviewId}
-       	  AND USER_ID = #{userId}
+      AND USER_ID = #{userId}
  </select>
  
  <insert id="likeInsert" parameterType="Reviewlike">
- 	INSERT INTO REVIEW_LIKE
- 	VALUES(#{reviewId}
- 		  ,#{userId}
- 		  ,'Y'
- 		  )
+	INSERT INTO REVIEW_LIKE (REVIEW_ID, USER_ID, LIKE_YN)
+	VALUES(#{reviewId}
+		  ,#{userId}
+		  ,'Y'
+		  )
  </insert>
  
  <update id="likeUpdate" parameterType="Reviewlike">
- 	UPDATE REVIEW_LIKE
- 	SET LIKE_YN = DECODE(LIKE_YN, 'Y', 'N', 'Y')
+	UPDATE REVIEW_LIKE
+	SET LIKE_YN = IF(LIKE_YN = 'Y', 'N', 'Y')
     WHERE REVIEW_ID = #{reviewId}
-         AND USER_ID = #{userId}
+      AND USER_ID = #{userId}
  </update>
  
  <select id="searchList" resultType="ReviewList">
- 	SELECT REVIEW_ID
- 		  ,MOVIE_ID
- 		  ,NICKNAME
- 		  ,VIEW_COUNT
- 		  ,LIKE_COUNT
- 		  ,R.CREATE_DATE
- 		  ,REVIEW_TITLE
- 	FROM REVIEW R
- 	JOIN MEMBER M USING(USER_ID)
- 	<choose>
- 		<when test="condition == 'title'">
- 			WHERE REVIEW_TITLE LIKE '%'||#{keyword}||'%'
- 		</when>
+	SELECT REVIEW_ID
+		  ,MOVIE_ID
+		  ,NICKNAME
+		  ,VIEW_COUNT
+		  ,LIKE_COUNT
+		  ,R.CREATE_DATE
+		  ,REVIEW_TITLE
+	FROM REVIEW R
+	JOIN MEMBER M USING(USER_ID)
+	<choose>
+		<when test="condition == 'title'">
+			WHERE REVIEW_TITLE LIKE CONCAT('%', #{keyword}, '%')
+		</when>
 		<otherwise>
 			WHERE NICKNAME = #{keyword}
 		</otherwise>
- 	</choose>
- 	
- 	<choose>
- 		<when test="sort == 'like'">
- 			ORDER BY LIKE_COUNT DESC
- 		</when>
- 		<when test="sort == 'count'">
- 			ORDER BY VIEW_COUNT DESC
- 		</when>
- 		<otherwise>
- 			ORDER BY R.CREATE_DATE DESC
- 		</otherwise>
- 	</choose>
+	</choose>
+	
+	<choose>
+		<when test="sort == 'like'">
+			ORDER BY LIKE_COUNT DESC
+		</when>
+		<when test="sort == 'count'">
+			ORDER BY VIEW_COUNT DESC
+		</when>
+		<otherwise>
+			ORDER BY R.CREATE_DATE DESC
+		</otherwise>
+	</choose>
  </select>
    
  <select id="searchListCount" resultType="_int">
- 	SELECT COUNT(*)
- 	FROM REVIEW
- 	JOIN MEMBER M USING(USER_ID)
- 	<choose>
- 		<when test="condition == 'title'">
- 			WHERE REVIEW_TITLE LIKE '%'||#{keyword}||'%'
- 		</when>
+	SELECT COUNT(*)
+	FROM REVIEW
+	JOIN MEMBER M USING(USER_ID)
+	<choose>
+		<when test="condition == 'title'">
+			WHERE REVIEW_TITLE LIKE CONCAT('%', #{keyword}, '%')
+		</when>
 		<otherwise>
 			WHERE NICKNAME = #{keyword}
 		</otherwise>
- 	</choose>
+	</choose>
  </select>  
  
  <select id="selectList" parameterType="int" resultType="ReviewComment">
- 	SELECT NICKNAME
- 		  ,REVIEW_COMMENT_ID
- 		  ,RC.CONTENT
- 		  ,RC.CREATE_DATE
- 		  ,RC.USER_ID "USER_ID"
- 		  ,R.USER_ID "REVIEW_USER_ID"
- 		  ,PRIVATE_YN
- 	FROM REVIEW_COMMENT RC
- 	JOIN MEMBER M ON(RC.USER_ID=M.USER_ID)
- 	JOIN REVIEW R USING(REVIEW_ID)
- 	WHERE REVIEW_ID = #{reviewId}
- 	ORDER BY RC.CREATE_DATE DESC
+	SELECT NICKNAME
+		  ,REVIEW_COMMENT_ID
+		  ,RC.CONTENT
+		  ,RC.CREATE_DATE
+		  ,RC.USER_ID "USER_ID"
+		  ,R.USER_ID "REVIEW_USER_ID"
+		  ,PRIVATE_YN
+	FROM REVIEW_COMMENT RC
+	JOIN MEMBER M ON(RC.USER_ID=M.USER_ID)
+	JOIN REVIEW R USING(REVIEW_ID)
+	WHERE REVIEW_ID = #{reviewId}
+	ORDER BY RC.CREATE_DATE DESC
  </select>
    
  <insert id="insertReply" parameterType="ReviewComment">
- 	 INSERT INTO REVIEW_COMMENT(
+	 INSERT INTO REVIEW_COMMENT(
         REVIEW_COMMENT_ID,
         CREATE_DATE,
         UPDATE_DATE,
@@ -177,15 +177,14 @@
         USER_ID,
         PRIVATE_YN)
     VALUES(
-        SEQ_RCNO.NEXTVAL,
-        SYSDATE,
-        SYSDATE,
+        NULL,
+        NOW(),
+        NOW(),
         #{content},
         #{reviewId},
         #{userId},
         #{privateYn})
  </insert>
-
 
  <select id="countByMovieId" parameterType="int" resultType="int">
 	    SELECT COUNT(*)
@@ -217,7 +216,7 @@
         , CASE
             WHEN #{releaseDateStr} IS NULL OR #{releaseDateStr} = ''
             THEN NULL
-            ELSE TO_DATE(#{releaseDateStr}, 'YYYY-MM-DD')
+            ELSE STR_TO_DATE(#{releaseDateStr}, '%Y-%m-%d')
           END
         , #{popularity}
         , #{ratingScore}
@@ -234,4 +233,3 @@
 	</delete>
 	
 </mapper>
-

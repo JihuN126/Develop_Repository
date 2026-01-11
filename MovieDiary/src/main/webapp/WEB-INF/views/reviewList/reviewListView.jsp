@@ -7,6 +7,9 @@
 <head>
 <meta charset="UTF-8">
 <title>게시판</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
 <style>
 body {
       font-family: 'Noto Sans KR', sans-serif;
@@ -14,6 +17,9 @@ body {
       color: #333;
       margin: 0;
       padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
       }
       
 .board-wrap {
@@ -25,6 +31,7 @@ body {
     background: rgba(255,255,255,0.05);
     border-radius: 18px;
 	box-shadow: 0 18px 60px rgba(0,0,0,0.1);
+    box-sizing: border-box;
 }
         
 .board-top {
@@ -32,6 +39,8 @@ body {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 15px;
+    gap: 10px;
+    flex-wrap: wrap; /* ✅ 모바일 줄바꿈 */
 }
 
 .custom-select {
@@ -43,6 +52,7 @@ body {
         outline: none;
         cursor: pointer;
         transition: all 0.2s;
+        max-width: 100%;
     }
 .custom-select:hover, .custom-select:focus {
         border-color: #333;
@@ -52,6 +62,25 @@ body {
 .board-top-right {
     display: flex;
     gap: 8px;
+    flex-wrap: wrap; /* ✅ 모바일 줄바꿈 */
+}
+
+.board-top-right a{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: #fff;
+    color: #111;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+.board-top-right a:hover{
+    transform: translateY(-1px);
+    border-color: rgba(125,211,252,0.35);
 }
 
 .board-table {
@@ -83,7 +112,7 @@ body {
 }
 
 .board-table tbody tr {
-    cursor: pointer;-
+    cursor: pointer;
 }
 
 .board-table tbody tr:hover {
@@ -93,67 +122,145 @@ body {
 .paging{
 	display: flex;
 	justify-content: center;
+    flex-wrap: wrap;
 }
 
-    .search-area {
-        display: flex;
+.search-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 40px;
+    gap: 8px;
+    width: 100%;
+    flex-wrap: wrap; /* ✅ 모바일 줄바꿈 */
+}
+
+.search-area .custom-select {
+    width: 100px;
+    height: 45px;
+    padding: 0 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #555;
+    outline: none;
+    cursor: pointer;
+}
+
+.search-area input[type="text"] {
+    width: 300px;
+    height: 45px;
+    padding: 0 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+    max-width: 100%;
+}
+.search-area input[type="text"]:focus {
+    border-color: #333;
+}
+
+.btn-search {
+    height: 45px;
+    padding: 0 25px;
+    background-color: #333;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-search:hover {
+    background-color: #111;
+}
+    
+#sortOption,
+#searchOption{
+	cursor: pointer; 
+}
+
+/* ✅ 테이블 긴 텍스트(제목/작성자) 넘침 방지 */
+.board-table td:nth-child(2),
+.board-table td:nth-child(3){
+    word-break: break-word;
+}
+
+/* =========================
+   ✅ 모바일 대응(추가)
+   ========================= */
+@media (max-width: 992px){
+    .board-wrap{
+        width: 92%;
+        padding: 28px;
+        height: auto;         /* ✅ 모바일에서 100vh 고정 해제 */
+        min-height: calc(100vh - 120px);
+    }
+}
+
+@media (max-width: 768px){
+    .board-wrap{
+        width: 100%;
+        padding: 18px 12px;
+        border-radius: 14px;
+    }
+
+    h3{
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .board-top-left select{
+        width: 100%;
+        min-width: 160px;
+    }
+
+    /* ✅ 테이블 스크롤로 안전하게 */
+    .board-table{
+        min-width: 720px; /* 컬럼 6개 유지 */
+    }
+    .board-table-wrapper{
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 12px;
+    }
+
+    /* ✅ 페이지네이션 줄바꿈 */
+    .pagination{
+        flex-wrap: wrap;
         justify-content: center;
-        align-items: center;  
-        margin-top: 40px;
-        gap: 8px;
-        width: 100%;         
-    }
-    
-    .search-area .custom-select {
-        width: 100px;       
-        height: 45px;        
-        padding: 0 10px;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-        font-size: 14px;
-        color: #555;
-        outline: none;
-        cursor: pointer;
+        gap: 6px;
     }
 
-    .search-area input[type="text"] {
-        width: 300px;      
-        height: 45px;      
-        padding: 0 15px;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-        outline: none;
-        font-size: 14px;
-        box-sizing: border-box; 
-        transition: border-color 0.2s;
+    /* ✅ 검색 영역: 2줄로 자연스럽게 */
+    .search-area .custom-select{
+        width: 110px;
+        height: 42px;
     }
-    .search-area input[type="text"]:focus {
-        border-color: #333;
+    .search-area input[type="text"]{
+        width: 100%;
+        max-width: 520px;
+        height: 42px;
     }
+    .btn-search{
+        width: 100%;
+        max-width: 180px;
+        height: 42px;
+    }
+}
 
-    .btn-search {
-        height: 45px;    
-        padding: 0 25px;    
-        background-color: #333;
-        color: white;           
-        border: none;
-        border-radius: 5px;
-        font-size: 15px;   
-        font-weight: 600;
-        cursor: pointer;
-        transition: background 0.2s;
-    }
-    .btn-search:hover {
-        background-color: #111; 
-    }
-    
-	#sortOption,
-	#searchOption{
-		cursor: pointer; 
-	}
-		
+@media (max-width: 390px){
+    .search-area .custom-select{ width: 96px; }
+    .btn-search{ max-width: 160px; }
+}
 </style>
 </head>
+
 
 <body>
 

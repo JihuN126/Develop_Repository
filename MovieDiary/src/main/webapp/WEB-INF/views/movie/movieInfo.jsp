@@ -6,7 +6,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Movie Info</title>
 
 <style>
@@ -20,6 +20,8 @@
         --accent: #7dd3fc;
     }
 
+    *{ box-sizing: border-box; }
+    html, body{ max-width:100%; overflow-x:hidden; }
     body{
         margin: 0;
         background:
@@ -28,18 +30,18 @@
             radial-gradient(900px 500px at 50% 100%, rgba(52,211,153,0.12), transparent 55%),
             var(--bg);
         color: var(--text);
+        -webkit-text-size-adjust: 100%;
     }
 
     #wrap{
-        width : 80%;
-        height: 200vh;
-        margin : auto;
+        width: 80%;
+        height: auto;
+        min-height: 100vh;
+        margin: 18px auto 24px;
         display: flex;
         flex-direction: column;
-        gap:10px;    
+        gap: 12px;
         padding: 18px;
-        box-sizing: border-box;
-
         border: 1px solid var(--line);
         border-radius: 18px;
         background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.04));
@@ -47,36 +49,46 @@
     }
 
     #button_header{
-        width : 100%;
-        height : 5%;  
+        width: 100%;
         display: flex;
-        order : between;  
         justify-content: space-between;
         align-items: center;
-
+        gap: 12px;
         padding: 14px 16px;
-        box-sizing: border-box;
         border-radius: 14px;
         background: rgba(255,255,255,0.05);
         border: 1px solid rgba(255,255,255,0.10);
+        flex-wrap: wrap;
+    }
+
+    #button_header > div{
+        flex: 1 1 220px;
+        min-width: 160px;
     }
 
     #button_header label{
         font-size: 12px;
         font-weight: 800;
-        color: var(--muted);
+        color: black;
         margin: 0;
     }
 
     #button_header select{
         margin-top: 6px;
+        width: 100%;
         height: 38px;
         padding: 0 12px;
         border-radius: 12px;
         border: 1px solid rgba(255,255,255,0.15);
         background: rgba(255,255,255,0.06);
-        color: var(--text);
+        color: black;
         outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    #button_header select option{
+        color: black;
     }
 
     #button_header select:focus{
@@ -86,40 +98,25 @@
 
     .movie_content{
         width: 100%;
-        height:30%;  
-        display: flex;
-        gap:10px; 
-        border: none;   
-    }
-
-    #pageinfo_area{
-        width : 100%;
-        height : 10%;   
-        display:flex;
-        justify-content:center;
-        align-items:center;
-        gap:6px;  
-
-        border: none;           
-        padding-bottom: 6px;
-        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        border: none;
     }
 
     .movie_item{
-        width:15%;
-        height: 90%;        
-        flex : 1;
-        margin:15px;               
+        width: 100%;
+        margin: 0;
         display:flex;
         flex-direction:column;
         overflow:hidden;
         cursor:pointer;
         transition: transform .15s ease, box-shadow .15s ease;
         background: rgba(255,255,255,0.06);
-
         border: 1px solid rgba(255,255,255,0.12);
         border-radius: 16px;
         box-shadow: 0 14px 40px rgba(0,0,0,0.22);
+        min-width: 0;
     }
 
     .movie_item:hover{
@@ -129,7 +126,7 @@
 
     .poster_box{
         width:100%;
-        height:75%;          
+        aspect-ratio: 2 / 3;
         display:flex;
         justify-content:center;
         align-items:center;
@@ -154,36 +151,41 @@
 
     .title_box{
         width:100%;
-        height:25%;             
-        display:flex;
-        justify-content:center;
-        align-items:center;
+        padding: 10px 8px;
         text-align:center;
-        padding:6px;               
-        box-sizing:border-box;
-        font-size:14px;        
-        font-weight:800;
-
-        background: rgba(0,0,0,0.18);
-        /* color: rgba(255,255,255,0.92); */
-		color : black;
+        font-size: 14px;
+        font-weight: 800;
+        background: rgba(255,255,255,0.85);
+        color: #111;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+        min-height: 48px;
+    }
+
+    #pageinfo_area{
+        width: 100%;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 0 4px;
+        border: none;
     }
 
     .pageBtn{
-        padding:6px 10px;   
-        border:1px solid rgba(255,255,255,0.15);
+        padding: 8px 12px;
+        border: 1px solid rgba(255,255,255,0.15);
         background: rgba(255,255,255,0.06);
         cursor:pointer;
         text-decoration:none;
-        color: rgba(255,255,255,0.85);
         border-radius: 12px;
         font-weight: 800;
         transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
-        color : black;
+        color: black;
+        user-select: none;
     }
 
     .pageBtn:hover{
@@ -195,24 +197,31 @@
     .pageBtn.active{
         background: linear-gradient(180deg, rgba(125,211,252,0.26), rgba(125,211,252,0.10));
         border-color: rgba(125,211,252,0.55);
-        color:black;
+        color: black;
     }
-    #button_header label{
-    color: black;
-	}
 
-	#button_header select{
-	    color: black;
-	}
-	
-	/* select 내부 option */
-	#button_header select option{
-	    color:black;
-	}
-	    
-	</style>
+    @media (max-width: 992px){
+        #wrap{ width: 92%; padding: 16px; }
+        .movie_content{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px){
+        #wrap{ width: 100%; margin: 0; border-radius: 0; border-left: 0; border-right: 0; padding: 14px 12px; }
+        #button_header{ padding: 12px; }
+        .movie_content{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .title_box{ font-size: 13px; min-height: 44px; }
+        #pageinfo_area{ gap: 6px; }
+        .pageBtn{ padding: 8px 10px; border-radius: 10px; }
+    }
+
+    @media (max-width: 390px){
+        .movie_content{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .title_box{ font-size: 12px; min-height: 42px; }
+    }
+</style>
 
 </head>
+
 <body>
 
     <jsp:include page="/WEB-INF/views/common/header.jsp" />

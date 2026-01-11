@@ -35,7 +35,7 @@
         , CASE
             WHEN #{releaseDateStr} IS NULL OR #{releaseDateStr} = ''
             THEN NULL
-            ELSE TO_DATE(#{releaseDateStr}, 'YYYY-MM-DD')
+            ELSE STR_TO_DATE(#{releaseDateStr}, '%Y-%m-%d')
           END
         , #{popularity}
         , #{ratingScore}
@@ -45,7 +45,6 @@
         , #{content}
     )
 	</insert>
-
 
 	<select id="selectCommentList" parameterType="_int" resultType="com.kh.moviediary.comment.vo.MovieComment">
         SELECT
@@ -71,9 +70,9 @@
             ,USER_ID
             ,LIKE_COUNT
         ) VALUES (
-            SEQ_CONO.NEXTVAL
+            NULL
             ,#{content}
-            ,SYSDATE
+            ,NOW()
             ,NULL
             ,#{movieId}
             ,#{userId}
@@ -86,15 +85,13 @@
 		WHERE COMMENT_ID = #{commentId}
     </delete>
     
-    <!-- 내 선택 조회 -->
-	<select id="selectMyChoice" parameterType="map" resultType="string">
+    <select id="selectMyChoice" parameterType="map" resultType="string">
 	    SELECT LIKE_TYPE
 	    FROM MOVIE_LIKE
 	    WHERE MOVIE_ID = #{movieId}
 	      AND USER_ID  = #{userId}
 	</select>
 	
-	<!-- 좋아요 / 싫어요 전체 카운트 -->
 	<select id="selectCounts" parameterType="map" resultType="map">
 	    SELECT
 	        (SELECT COUNT(*)
@@ -106,16 +103,13 @@
 	           FROM MOVIE_LIKE
 	          WHERE MOVIE_ID = #{movieId}
 	            AND LIKE_TYPE = 'DISLIKE') AS DISLIKE_COUNT
-	    FROM DUAL
 	</select>
 	
-	<!-- 최초 클릭 (insert) -->
 	<insert id="insertLike" parameterType="map">
 	    INSERT INTO MOVIE_LIKE (MOVIE_ID, USER_ID, LIKE_TYPE)
 	    VALUES (#{movieId}, #{userId}, #{likeType})
 	</insert>
 	
-	<!-- LIKE ↔ DISLIKE 변경 -->
 	<update id="updateLike" parameterType="map">
 	    UPDATE MOVIE_LIKE
 	       SET LIKE_TYPE = #{likeType}
@@ -123,7 +117,6 @@
 	       AND USER_ID  = #{userId}
 	</update>
 	
-	<!-- 같은 버튼 다시 누르면 취소 -->
 	<delete id="deleteLike" parameterType="map">
 	    DELETE FROM MOVIE_LIKE
 	     WHERE MOVIE_ID = #{movieId}
@@ -131,45 +124,33 @@
 	</delete>
 	
 	<select id="selectAvgScore" parameterType="int" resultType="double">
-        SELECT NVL(AVG(SCORE), 0)
+        SELECT IFNULL(AVG(SCORE), 0)
         FROM RATING
         WHERE MOVIE_ID = #{movieId}
     </select>
 
-    <!-- 개수 -->
     <select id="selectRatingCount" parameterType="int" resultType="int">
-        SELECT NVL(COUNT(*), 0)
+        SELECT IFNULL(COUNT(*), 0)
         FROM RATING
         WHERE MOVIE_ID = #{movieId}
     </select>
 
-    <!-- 내 점수 -->
     <select id="selectMyScore" parameterType="map" resultType="int">
-        SELECT NVL(MAX(SCORE), 0)
+        SELECT IFNULL(MAX(SCORE), 0)
         FROM RATING
         WHERE MOVIE_ID = #{movieId}
           AND USER_ID  = #{userId}
     </select>
 
-    <update id="upsertRating" parameterType="map">
-    MERGE INTO RATING T
-    USING (
-        SELECT #{movieId} AS MOVIE_ID,
-               #{userId}  AS USER_ID,
-               #{score}   AS SCORE
-        FROM DUAL
-    ) S
-    ON (T.MOVIE_ID = S.MOVIE_ID AND T.USER_ID = S.USER_ID)
-    WHEN MATCHED THEN
-        UPDATE SET
-            T.SCORE = S.SCORE
-    WHEN NOT MATCHED THEN
-        INSERT (RATING_ID, MOVIE_ID, USER_ID, SCORE, CREATE_DATE)
-        VALUES (SEQ_RANO.NEXTVAL, S.MOVIE_ID, S.USER_ID, S.SCORE, SYSDATE)
-</update>
+    <insert id="upsertRating" parameterType="map">
+	    INSERT INTO RATING (MOVIE_ID, USER_ID, SCORE, CREATE_DATE)
+	    VALUES (#{movieId}, #{userId}, #{score}, NOW())
+	    ON DUPLICATE KEY UPDATE
+	    SCORE = #{score}
+	</insert>
 
 	<select id="reviewGet" resultType="com.kh.moviediary.review.model.vo.Review">
-		    SELECT
+		SELECT
 		  R.REVIEW_ID AS reviewId,
 		  R.REVIEW_TITLE AS reviewTitle,
 		  R.CONTENT      AS content,
@@ -178,16 +159,15 @@
 		  R.CREATE_DATE  AS createDate,
 		  R.USER_ID      AS userId,
 		  M.NICKNAME     AS nickname,
-		  M.MOVIE_TITLE  AS movieTitle
+		  MV.MOVIE_TITLE  AS movieTitle
 		FROM REVIEW R
-		JOIN MOVIE M ON M.MOVIE_ID = R.MOVIE_ID
+		JOIN MOVIE MV ON MV.MOVIE_ID = R.MOVIE_ID
 		LEFT JOIN MEMBER M ON M.USER_ID = R.USER_ID
 		ORDER BY R.CREATE_DATE DESC
-		FETCH FIRST 5 ROWS ONLY
+		LIMIT 5
 	</select>
+
 	<select id="reviewPopularTop5" resultType="com.kh.moviediary.review.model.vo.Review">
-    SELECT *
-    FROM (
         SELECT
         	r.review_id    AS reviewId,
             r.REVIEW_TITLE AS reviewTitle,
@@ -199,16 +179,12 @@
             mb.NICKNAME    AS nickname,
             mv.MOVIE_TITLE AS movieTitle
         FROM REVIEW r
-        JOIN MOVIE mv
-            ON mv.MOVIE_ID = r.MOVIE_ID
-        LEFT JOIN MEMBER mb
-            ON mb.USER_ID = r.USER_ID
+        JOIN MOVIE mv ON mv.MOVIE_ID = r.MOVIE_ID
+        LEFT JOIN MEMBER mb ON mb.USER_ID = r.USER_ID
         ORDER BY r.LIKE_COUNT DESC, r.CREATE_DATE DESC
-    )
-    WHERE ROWNUM &lt;= 5
+        LIMIT 5
 	</select>
 
-	
 	 <select id="exists" parameterType="map" resultType="int">
         SELECT COUNT(*)
         FROM COMMENT_LIKE
